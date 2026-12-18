@@ -225,7 +225,7 @@ const CHARS = {
     blipRate: 1, askAfter: 40, cryAfter: 90,
     startLine: 'ซุโดรอเมอะอยู่', dim: 'rgba(30,28,40,0.45)', shadow: '60,50,60', bg: '#1d1a24',
     palette: {"#ff9cc2": "#8a7f9a", "#c2185b": "#3a3340", "#d9467f": "#5b5170", "#8a1145": "#2c2733", "#ff8fb8": "#e59bb4", "#e0447f": "#4a4058", "#f6dbe6": "#e6e0ea", "#7a0e3a": "#2c2733", "#ffd6e6": "#ece7f0", "#fff8fb": "#fbfafc", "#ffc2d8": "#d7cfe0", "#ffe3ee": "#f2eef5", "#ff7fae": "#8a7f9a", "#9b7bd8": "#8a7fb0", "#b59cf0": "#9e94c8"},
-    lines: {"hello": [], "morning": [], "night": [], "pat": [], "held": [], "land": [], "tap": [], "ask": [], "idle": [], "love": [], "hungry": [], "tired": [], "cry": [], "comfort": [], "eat": [], "full": [], "sleep": [], "wake": [], "grumpy": [], "inBed": [], "inBedRemind": [], "tucked": [], "notSleepy": [], "bored": []},
+    lines: {"hello": [], "morning": [], "night": [], "land": [], "tap": [], "idle": [], "love": [], "hungry": [], "tired": [], "comfort": [], "full": [], "sleep": [], "wake": [], "grumpy": [], "bored": [], "inBedRemind": [], "pat": ["...", "ดูท่าจะชอบนะ", "จะลูบต่อไปเรื่อยๆก็ได้นะ..", "แล้วจะลูบไปถึงเมื่อไหร่"], "held": ["จะทำอะไรน่ะ.."], "inBed": ["เริ่มง่วงนิดหน่อยแล้วสิ"], "notSleepy": ["เริ่มง่วงนิดหน่อยแล้วสิ"], "tucked": ["เริ่มง่วงนิดหน่อยแล้วสิ"], "eat": ["รสชาติไม่เลว", "หวานน้อยไปแล้วนะ.."], "cry": ["มองอะไรอยู่ ?", "จะไม่สนใจหน่อยเหรอ ?", "...", "นี่เธอจงใจเมินกันเหรอ ?"], "ask": ["มีเรื่องอยากคุยด้วยหน่อยไหม ?", "วันนี้เป็นยังไงบ้าง ?", "ช่วงนี้ดูยุ่งๆ นะ เหนื่อยหรือเปล่า ?", "วันนี้อากาศดี เหมาะกับการยิงธนูจริงๆ", "หึ ฉันจะเอาชนะให้หมดเลย.."]},
     talks: []
  }
 };
@@ -730,7 +730,7 @@ function startTalk() {
   if (sleeping) { wake(true); return; }
   attention();
   const t = pick(TALKS);
-  if (!t) { heart(); parts.push({ k: '…', x: ch.x + 120, y: ch.y - 500, vx: 6, vy: -25, life: 1.6, max: 1.6, sz: 60, col: TH('#ffffff') }); return; }
+  if (!t) { const q = pick(LINES.ask); if (q) { say(q, 3); addLove(); heart(); return; } heart(); parts.push({ k: '…', x: ch.x + 120, y: ch.y - 500, vx: 6, vy: -25, life: 1.6, max: 1.6, sz: 60, col: TH('#ffffff') }); return; }
   say(t.q, 3);
   choice = { opts: t.a, rects: [] };
 }
