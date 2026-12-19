@@ -287,7 +287,7 @@ const CHARS = {
       upLegL: [178, 332], upLegR: [231, 332], grab: [205, 300], wLegL: [172, 382], wLegR: [232, 382], wArmL: [185, 295], wArmR: [232, 290], wNeck: [205, 275] },
     alias: { wFace: 'blank', wHair: 'blank', curlL: 'blank', curlR: 'blank', wCurlL: 'blank', wCurlR: 'blank',
       blink1: 'half', blink2: 'closed', eyeClosed: 'closed', fSleepy: 'fTired', fCry: 'face', fEat: 'fOpen' },
-    bedArt: { pos: { x: 1030, y: 1400 }, rot: Math.PI / 2, headUp: { x: 1185, y: 1085, rot: 1.45, s: 1.05, tilt: 0 }, hit: [460, 990, 1377, 1440], blanketHit: [430, 960, 1300, 1400], exit: { x: 330, y: 1430 }, hint: { x: 860, y: 1120 }, pull: 0 },
+    bedArt: { pos: { x: 1030, y: 1400 }, rot: Math.PI / 2, headUp: { x: 1185, y: 1085, rot: 1.45, s: 1.05, tilt: 0, clipX: 1170, clipY: 1012 }, hit: [460, 990, 1377, 1440], blanketHit: [430, 960, 1300, 1400], exit: { x: 330, y: 1430 }, hint: { x: 860, y: 1120 }, pull: 0 },
     talkFace: 'fOpen', patFace: 'fShy', sleepFace: 'closed', eatFaces: ['fOpen', 'fChew'], happyAfterEat: true, noCryWave: true,
     calm: true, walkArmFront: true, food: 'layer', blipRate: 1.0, askAfter: 40, cryAfter: 90,
     startLine: 'ดีนรอคุณอยู่ครับ', dim: 'rgba(20,24,22,0.45)', shadow: '20,24,22', bg: '#1b1f1d',
@@ -1216,19 +1216,20 @@ function drawBedFront() {
 
 function drawInBed(headPass) {
   const HU = covered && C.bedArt && C.bedArt.headUp;
-  if (HU && !headPass) return;   // drawn after the blanket instead
   const sc = S * depth(ch.y);
   const pat = ch.state === 'pat';
   ctx.save();
+  if (HU && !headPass && HU.clipX) { ctx.beginPath(); ctx.rect(HU.clipX, 0, W, H); ctx.rect(0, HU.clipY, W, H); ctx.clip(); }
   if (HU) { ctx.translate(HU.x, HU.y); if (HU.rot) ctx.rotate(HU.rot); ctx.scale(sc * (HU.s || 1), sc * (HU.s || 1)); ctx.translate(-P.neck[0], -P.neck[1]); }
   else { ctx.translate(BED.x, BED.y - 205); if (C.bedArt && C.bedArt.rot) ctx.rotate(C.bedArt.rot); ctx.scale(sc, sc); ctx.translate(-P.neck[0], -P.neck[1]); }
   if (C.layered) drawPart(img.backHair, P.neck, covered ? -0.1 : 0);
-  if (!HU && (!covered || (C.bedArt && C.bedArt.rot))) {   // lying down: body stays under the blanket
+  if (HU ? !headPass : (!covered || (C.bedArt && C.bedArt.rot))) {   // lying down: body stays under the blanket
     if (C.bedArt && C.bedArt.rot) { drawPart(img.legL, P.legL, 0); drawPart(img.legR, P.legR, 0); }
     drawPart(img.armL, P.armL, 0.05); drawPart(img.armR, P.armR, -0.05);
     ctx.drawImage(pat ? img.patBody : img.body, OX, OY);
     if (C.layered && !pat) { ctx.drawImage(img.curlL, OX, OY); ctx.drawImage(img.curlR, OX, OY); }
   }
+  if (HU && !headPass) { ctx.restore(); return; }   // head is drawn after the blanket
   ctx.save();
   let tilt = covered ? (HU ? (HU.tilt || 0) : -0.18) + Math.sin(ch.t * 1.2) * 0.02 : Math.sin(ch.t * 1.3) * 0.02, hsq = 0;
   if (pat) { tilt += ch.patTilt + Math.sin(ch.patPhase) * 0.05; hsq = Math.abs(Math.sin(ch.patPhase)) * 0.045; }
