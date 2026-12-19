@@ -593,7 +593,7 @@ function drawChar() {
   // head group
   ctx.save();
   let tilt = 0, hsq = 0;
-  if (pat && !C.stillPat) { tilt = ch.patTilt + Math.sin(ch.patPhase) * 0.05; hsq = Math.abs(Math.sin(ch.patPhase)) * 0.045; }
+  if (pat) { tilt = ch.patTilt + Math.sin(ch.patPhase) * 0.05; hsq = Math.abs(Math.sin(ch.patPhase)) * 0.045; }
   else if (walking) tilt = Math.sin(wp) * 0.03;
   else if (!held) tilt = Math.sin(ch.t * 1.3) * 0.02;
   const NK = walking ? P.wNeck : P.neck;
@@ -612,7 +612,7 @@ function drawChar() {
   ctx.drawImage(img[face], OX, OY);
   if (!C.noBlush && (pat || held || now < (ch.blushUntil || 0))) drawBlush();
   // hair: slightly extra squish when patted
-  if (pat && !C.stillPat) { ctx.translate(P.neck[0], P.neck[1]); ctx.scale(1 + hsq * 0.4, 1 - hsq * 0.6); ctx.translate(-P.neck[0], -P.neck[1]); }
+  if (pat) { ctx.translate(P.neck[0], P.neck[1]); ctx.scale(1 + hsq * 0.4, 1 - hsq * 0.6); ctx.translate(-P.neck[0], -P.neck[1]); }
   ctx.drawImage(img.hair, OX, OY);
   if (pat && img.patArms) ctx.drawImage(img.patArms, OX, OY);
   if (eating && C.food === 'layer') ctx.drawImage(img['d' + Math.min(3, eating.bites)], OX, OY);
